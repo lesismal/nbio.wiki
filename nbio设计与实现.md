@@ -1,4 +1,4 @@
-## 目录/Content
+# 目录/Content
 - [1. 简介](#1.1-简介)
   - [1.1 项目背景](#1.1-项目背景)
   - [1.2 功能特性](#1.2-功能特性)
@@ -9,9 +9,9 @@
   - [1.5 结语](#1.5-结语)
 
 
-## 1. 简介
+# 1. 简介
 
-### 1.1 项目背景
+## 1.1 项目背景
 Golang指令速度虽然赶不上c/cpp/rust，但作为编译型语言，指令性能整体上不输其他带有runtime的语言，比起脚本语言则指令和多核利用率的整体性能优势更加明显。
 并且对于大多数场景，Golang能允许我们使用同步逻辑的开发模式，让开发者可以从大多数业务场景的callback hell中解放出来，极大地降低了心智负担。
 
@@ -25,7 +25,7 @@ Golang指令速度虽然赶不上c/cpp/rust，但作为编译型语言，指令�
 
 无聊之余，我自己开始实现一个新的poller框架：[nbio](https://github.com/lesismal/nbio)。
 
-### 1.2 功能特性
+## 1.2 功能特性
 
 最初只是写着玩玩，但随着逐渐有人关注并提出需求，逐步完善了对TLS/HTTP1.x/Websocket的支持，除了epoll/kqueue，Windows下也基于net.Conn封装实现了框架接口的跨平台支持、方便Windows用户开发调试。
 这里有nbio跟其他框架的一些对比：
@@ -39,14 +39,14 @@ Golang指令速度虽然赶不上c/cpp/rust，但作为编译型语言，指令�
 | Websocket           | X    | X      | √ Simple Implementation | X    | √ [Pass The Autobahn Test](https://lesismal.github.io/nbio/websocket/) |
 
 
-### 1.3 性能
+## 1.3 性能
 
-#### 1.3.1 TCP（Layer4）性能
+### 1.3.1 TCP（Layer4）性能
 
 为了避免压测不同框架（包括标准哭net）期间机器本身的细微差异，我进行了多轮测试，得到的压测结果是nbio不输于其他框架（多轮测试过程中，多数是nbio性能最佳，偶尔其他某框架最佳）。因为也有看到其他同类项目的一些压测数据，但是我自己环境压测结论与某些项目给出的测试结果不符，这期中可能存在软硬件环境的差异，为了避免误导或者自吹嫌疑，我的压测仓库没有给出压测结论数据。
 我的压测代码在这里：[go-net-benchmark](https://github.com/lesismal/go-net-benchmark)，有兴趣的可以在自己环境跑下测试、以自己得出的结果为准，当然也可以自己实现测试代码来进行测试。
 
-#### 1.3.2 HTTP/Websocket（Layer7）性能
+### 1.3.2 HTTP/Websocket（Layer7）性能
 
 nbio的poller io部分是异步的，业务层可以使用数量合理的逻辑协程池，从而使用同步代码进行开发，nbio默认使用这种搭配。由于这种搭配需要io协程与逻辑协程之间传递数据，对象和buffer的协程亲和性、生命周期和内存的池优化会更复杂，并且消息的异步流解析逻辑相对于基于标准库net.Conn的方案（如net/http、gin、fasthttp）更复杂一些，在线量不是特别大的时候，nbio的响应时间表现可能不如基于标准库net.Conn的方案，但海量连接数时，由于节省了大量的协程数量，相应的内存、调度、gc等成本比基于标准库net.Conn的方案低得多，服务稳定性、响应性能更好。
 
@@ -95,7 +95,7 @@ Swap:         4.0Gi       288Mi       3.7Gi
 
 
 
-### 1.4 兼容性与易用性
+## 1.4 兼容性与易用性
 nbio.Conn实现了net.Conn，SetDeadline等常用方法都支持，也支持并发Write/Close，很方便业务封装和扩展。实际上，nbio对TLS/HTTP1.x/Websocket的支持，都是以实现了net.Conn为基础的。
 
 nbio的TCP Conn和Websocket Conn都支持并发Write/Close，业务层使用方便、放心，无需担心其他一些不支持并发Write/Close的框架那样对Conn的操作导致并发数据错乱甚至异常。
@@ -144,6 +144,6 @@ if err != nil {
 - [gin-http-and-websocket-server](https://github.com/lesismal/nbio_examples/blob/master/http_with_other_frameworks/gin_server/gin_server.go)
 - [echo-http-and-websocket-server](https://github.com/lesismal/nbio_examples/blob/master/http_with_other_frameworks/echo_server/echo_server.go)
 
-### 1.5 结语
+## 1.5 结语
 
 简介先到这里，后续的文章会做更多介绍，敬请关注。
