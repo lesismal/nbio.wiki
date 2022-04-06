@@ -3,11 +3,11 @@
   - [1.1 项目背景](#1.1-项目背景)
   - [1.2 功能特性](#1.2-功能特性)
   - [1.3 性能](#1.3-性能)
-    - [1.3.1 TCP（Layer4）性能](#1.3.1-TCP（Layer4）性能)
-	- [1.3.2 HTTP/Websocket（Layer7）性能](#1.3.2-HTTP/Websocket（Layer7）性能)
+    - [1.3.1 TCP（Layer4）性能](#1.3.1-tcplayer4性能)
+	- [1.3.2 HTTP/Websocket（Layer7）性能](#1.3.2-httpwebsocketLayer7性能)
   - [1.4 兼容性与易用性](#1.4-兼容性与易用性)
-    - [1.4.1 TCP（Layer4）：实现net.Conn，易扩展](#1.4.1-TCP（Layer4）：实现net.Conn，易扩展)
-    - [1.4.2 HTTP1.x（Layer7）：基本兼容标准库](#1.4.2-HTTP1.x（Layer7）：基本兼容标准库)
+    - [1.4.1 TCP（Layer4）：实现net.Conn，易扩展](#1.4.1-tcplayer4实现net.Conn易扩展)
+    - [1.4.2 HTTP1.x（Layer7）：基本兼容标准库](#1.4.2-http1.xlayer7基本兼容标准库)
   - [1.5 结语](#1.5-结语)
 
 
