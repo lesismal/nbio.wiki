@@ -6,6 +6,8 @@
     - [1.3.1 TCP（Layer4）性能](#1.3.1-TCP（Layer4）性能)
 	- [1.3.2 HTTP/Websocket（Layer7）性能](#1.3.2-HTTP/Websocket（Layer7）性能)
   - [1.4 兼容性与易用性](#1.4-兼容性与易用性)
+    - [1.4.1 TCP（Layer4）：实现net.Conn，易扩展](#1.4.1-TCP（Layer4）：实现net.Conn，易扩展)
+    - [1.4.2 HTTP1.x（Layer7）：基本兼容标准库](#1.4.2-HTTP1.x（Layer7）：基本兼容标准库)
   - [1.5 结语](#1.5-结语)
 
 
@@ -30,13 +32,14 @@ Golang指令速度虽然赶不上c/cpp/rust，但作为编译型语言，指令�
 最初只是写着玩玩，但随着逐渐有人关注并提出需求，逐步完善了对TLS/HTTP1.x/Websocket的支持，除了epoll/kqueue，Windows下也基于net.Conn封装实现了框架接口的跨平台支持、方便Windows用户开发调试。
 这里有nbio跟其他框架的一些对比：
 
-| Features/Framework  | evio | easygo | gev                     | gnet | nbio                                                                   |
-| ------------------- | ---- | ------ | ----------------------- | ---- | ---------------------------------------------------------------------- |
-| Implements net.Conn | X    | X      | X                       | X    | √                                                                      |
-| Windows             | X    | X      | X                       | X    | √                                                                      |
-| TLS                 | X    | X      | X                       | X    | √                                                                      |
-| HTTP/HTTPS 1.x      | X    | X      | X                       | X    | √                                                                      |
-| Websocket           | X    | X      | √ Simple Implementation | X    | √ [Pass The Autobahn Test](https://lesismal.github.io/nbio/websocket/) |
+| Features/Framework     | evio | easygo | gev                     | gnet | nbio                                                                   |
+| ---------------------- | ---- | ------ | ----------------------- | ---- | ---------------------------------------------------------------------- |
+| Implements net.Conn    | X    | X      | X                       | X    | √                                                                      |
+| Windows                | X    | X      | X                       | X    | √                                                                      |
+| Concurrent Write/Close | X    | X      | X                       | X    | √                                                                      |
+| TLS                    | X    | X      | X                       | X    | √                                                                      |
+| HTTP/HTTPS 1.x         | X    | X      | X                       | X    | √                                                                      |
+| Websocket              | X    | X      | √ Simple Implementation | X    | √ [Pass The Autobahn Test](https://lesismal.github.io/nbio/websocket/) |
 
 
 ## 1.3 性能
@@ -96,11 +99,56 @@ Swap:         4.0Gi       288Mi       3.7Gi
 
 
 ## 1.4 兼容性与易用性
+
+### 1.4.1 TCP（Layer4）：实现net.Conn，易扩展
+
 nbio.Conn实现了net.Conn，SetDeadline等常用方法都支持，也支持并发Write/Close，很方便业务封装和扩展。实际上，nbio对TLS/HTTP1.x/Websocket的支持，都是以实现了net.Conn为基础的。
 
-nbio的TCP Conn和Websocket Conn都支持并发Write/Close，业务层使用方便、放心，无需担心其他一些不支持并发Write/Close的框架那样对Conn的操作导致并发数据错乱甚至异常。
+net.Conn也可以转换为nbio.Conn，使用用户自实现的listener或dialer得到的net.Conn，可以用nbio.Engine/Gopher来管理，例如：
 
-nbio实现的HTTP1.x并且基本兼容标准库，很多基于标准库的框架可以改用nbio作为底层来支持海量并发业务，例如：
+```golang
+// server.go
+g := nbio.NewGopher(nbio.Config{})
+g.OnOpen(func(c *nbio.Conn) {
+    log.Println("OnOpen:", c.RemoteAddr().String())
+})
+
+g.OnData(func(c *nbio.Conn, data []byte) {
+    c.Write(append([]byte{}, data...))
+})
+
+err := g.Start()
+if err != nil {
+    log.Fatal(err)
+    return
+}
+defer g.Stop()
+
+time.AfterFunc(time.Second, func(){
+    c, err := net.Dial("tcp", addr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	g.AddConn(c)
+})
+
+ln, err := net.Listen("tcp", "localhost:8888")
+if err != nil {
+    log.Fatal(err)
+}
+for {
+    conn, err := ln.Accept()
+    if err != nil {
+        log.Fatal(err)
+        continue
+    }
+    g.AddConn(conn)
+}
+```
+
+### 1.4.2 HTTP1.x（Layer7）：基本兼容标准库
+
+nbio实现的HTTP1.x并且基本兼容标准库，很多基于标准库的框架可以改用nbio作为底层来支持海量并发业务而不需要改变原来的代码，例如：
 
 [gin-gonic/gin](https://github.com/gin-gonic/gin) with nbio
 
