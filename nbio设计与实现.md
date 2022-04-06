@@ -6,7 +6,7 @@
     - [1.3.1 TCP（Layer4）性能](#131-tcplayer4性能)
 	- [1.3.2 HTTP/Websocket（Layer7）性能](#132-httpwebsocketLayer7性能)
   - [1.4 兼容性与易用性](#14-兼容性与易用性)
-    - [1.4.1 TCP（Layer4）：实现net.Conn，易扩展](#141-tcplayer4实现net.Conn易扩展)
+    - [1.4.1 TCP（Layer4）：实现net.Conn，易扩展](#141-tcplayer4实现netConn易扩展)
     - [1.4.2 HTTP1.x（Layer7）：基本兼容标准库](#142-http1xlayer7基本兼容标准库)
   - [1.5 结语](#15-结语)
 
